@@ -10,37 +10,41 @@ import {
 import { PeopleService } from './people.service.js';
 import { CreatePersonDto } from './dto/create-person.dto.js';
 import { UpdatePersonDto } from './dto/update-person.dto.js';
-import { Person } from './entities/person.entity.js';
+import { PersonEntity } from './entities/person.entity.js';
+import { PaginatedPeopleResult } from './people.repository.js';
 
 @Controller('people')
 export class PeopleController {
   constructor(private readonly peopleService: PeopleService) {}
 
   @Post()
-  create(@Body() createPersonDto: CreatePersonDto) {
-    return this.peopleService.create(createPersonDto);
+  async create(
+    @Body() createPersonDto: CreatePersonDto,
+  ): Promise<{ id: number }> {
+    const id = await this.peopleService.create(createPersonDto);
+    return { id };
   }
 
   @Get()
-  findAll(): Person[] {
-    return this.peopleService.findAll();
+  async findAll(): Promise<PaginatedPeopleResult> {
+    return await this.peopleService.findAll(1, 10);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Person {
-    return this.peopleService.findOne(+id);
+  async findOne(@Param('id') id: string): Promise<PersonEntity> {
+    return await this.peopleService.findOne(+id);
   }
 
   @Patch(':id')
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updatePersonDto: UpdatePersonDto,
-  ): Person {
-    return this.peopleService.update(+id, updatePersonDto);
+  ): Promise<PersonEntity> {
+    return await this.peopleService.update(+id, updatePersonDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.peopleService.remove(+id);
+  async remove(@Param('id') id: string): Promise<boolean> {
+    return await this.peopleService.remove(+id);
   }
 }

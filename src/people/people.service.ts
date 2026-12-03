@@ -1,48 +1,39 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePersonDto } from './dto/create-person.dto.js';
 import { UpdatePersonDto } from './dto/update-person.dto.js';
-import { Person } from './entities/person.entity.js';
+import { PersonEntity } from './entities/person.entity.js';
+import {
+  PaginatedPeopleResult,
+  PeopleRepository,
+} from './people.repository.js';
 
 @Injectable()
 export class PeopleService {
-  people: Person[] = [];
-  personId: number = 0;
+  constructor(private readonly peopleRepository: PeopleRepository) {}
 
-  create(createPersonDto: CreatePersonDto) {
-    this.personId++;
-    const now = new Date().getTime();
-    const person = {
-      id: this.personId,
-      ...createPersonDto,
-      created: now,
-      edited: now,
-    };
-    this.people.push(person);
-    return person.id;
+  async create(dto: CreatePersonDto) {
+    return await this.peopleRepository.create(dto);
   }
 
-  findAll(): Person[] {
-    return this.people;
+  async findAll(page = 1, limit = 10): Promise<PaginatedPeopleResult> {
+    return await this.peopleRepository.findPaginated(page, limit);
   }
 
-  findOne(id: number): Person {
-    const person = this.people.find((pers) => pers.id === id);
-    if (person === undefined)
-      throw new NotFoundException(`Person with id ${id} not found`);
-
+  async findOne(id: number): Promise<PersonEntity> {
+    const person = await this.peopleRepository.findById(id);
+    if (!person) throw new NotFoundException(`Person with id ${id} not found`);
     return person;
   }
 
-  update(id: number, updatePersonDto: UpdatePersonDto): Person {
-    const person = this.findOne(id);
-    const now = new Date().getTime();
-    Object.assign(person, updatePersonDto, { edited: now });
+  async update(id: number, dto: UpdatePersonDto): Promise<PersonEntity> {
+    const person = await this.peopleRepository.update(id, dto);
+    if (!person) throw new NotFoundException(`Person with id ${id} not found`);
     return person;
   }
 
-  remove(id: number): boolean {
-    this.findOne(id);
-    this.people = this.people.filter((person) => person.id !== id);
-    return true;
+  async remove(id: number): Promise<boolean> {
+    const removed = await this.peopleRepository.remove(id);
+    if (!removed) throw new NotFoundException(`Person with id ${id} not found`);
+    return removed;
   }
 }
