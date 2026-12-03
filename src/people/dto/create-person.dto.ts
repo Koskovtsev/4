@@ -23,22 +23,24 @@ export class CreatePersonDto {
   @ApiProperty({
     description: `Зріст персонажа в см`,
     type: Number,
+    nullable: true,
     example: 182,
   })
   @IsNumber()
   @IsNotEmpty()
   @IsNumber()
-  height: number;
+  height: number | null;
 
   @ApiProperty({
     description: `Вага персонажа в кг`,
     type: Number,
+    nullable: true,
     example: 77,
   })
   @IsNumber()
   @IsNotEmpty()
   @IsNumber()
-  mass: number;
+  mass: number | null;
 
   @ApiProperty({
     description: `Колір волосся персонажа`,
@@ -104,6 +106,11 @@ export class CreatePersonDto {
   @IsString()
   homeworld: string;
 
+  @ApiProperty({
+    description: `Фільми в яких присутній персонаж`,
+    type: [String],
+    example: [`https://localhost:3000/api/films/2/`],
+  })
   @IsArray({ message: 'films має бути масивом' })
   @ArrayMaxSize(20, { message: 'Максимум 20 посилань у масиві' })
   @ArrayUnique({ message: 'Посилання у масиві не повинні дублюватися' })
@@ -120,9 +127,14 @@ export class CreatePersonDto {
   )
   films: string[];
 
+  @ApiPropertyOptional({
+    description: `Раса персонажа`,
+    type: [String],
+    example: [`https://localhost:3000/api/species/1`],
+  })
   @IsOptional()
-  @IsArray({ message: 'starships має бути масивом' })
-  @ArrayMaxSize(20, { message: 'Максимум 20 посилань у масиві' })
+  @IsArray({ message: 'Раса(species) має бути масивом' })
+  @ArrayMaxSize(5, { message: 'Максимум 5 посилань у масиві' })
   @ArrayUnique({ message: 'Посилання у масиві не повинні дублюватися' })
   @IsUrl(
     {
@@ -137,8 +149,13 @@ export class CreatePersonDto {
   )
   species?: string[];
 
+  @ApiPropertyOptional({
+    description: `Транспорт персонажа`,
+    type: [String],
+    example: [`https://localhost:3000/api/vehicles/1`],
+  })
   @IsOptional()
-  @IsArray({ message: 'starships має бути масивом' })
+  @IsArray({ message: 'Транспорт має бути масивом' })
   @ArrayMaxSize(20, { message: 'Максимум 20 посилань у масиві' })
   @ArrayUnique({ message: 'Посилання у масиві не повинні дублюватися' })
   @IsUrl(
@@ -156,9 +173,9 @@ export class CreatePersonDto {
 
   @IsOptional()
   @ApiPropertyOptional({
-    description: 'Додаткові URL транспорту',
+    description: 'Космольоти персонажа',
     type: [String],
-    example: ['/api/vehicles/14/'],
+    example: ['https://localhost:3000/api/starships/1'],
   })
   @IsOptional()
   @IsArray({ message: 'starships має бути масивом' })
@@ -176,21 +193,4 @@ export class CreatePersonDto {
     },
   )
   starships?: string[];
-
-  @ApiProperty({
-    description: `Посилання на сторінку персонажа`,
-    type: String,
-    example: `http://localhost:3000/api/people/1/`,
-  })
-  @IsUrl(
-    {
-      protocols: ['http', 'https'],
-      require_protocol: true,
-      require_tld: false,
-    },
-    {
-      message: 'url має бути валідним http/https URL',
-    },
-  )
-  url: string;
 }

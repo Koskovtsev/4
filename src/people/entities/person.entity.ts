@@ -1,12 +1,58 @@
-import { CreatePersonDto } from '../dto/create-person.dto.js';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
-export class Person extends CreatePersonDto {
-  //   @ApiProperty({ example: 1 })
+@Entity('people')
+export class PersonEntity {
+  @PrimaryGeneratedColumn()
   id: number;
 
-  //   @ApiProperty({ example: '2026-11-24T11:25:00.000Z' })
-  created: number;
+  @Column()
+  name: string;
 
-  //   @ApiProperty({ example: '2026-11-24T11:25:00.000Z' })
-  edited: number;
+  @Column({ type: 'int', nullable: true })
+  height: number | null;
+
+  @Column({ type: 'float', nullable: true })
+  mass: number | null;
+
+  @Column()
+  hair_color: string;
+
+  @Column()
+  skin_color: string;
+
+  @Column()
+  eye_color: string;
+
+  @Column()
+  birth_year: string;
+
+  @Column()
+  gender: string;
+
+  @Column()
+  homeworld: string;
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  films: string[];
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  species: string[];
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  vehicles: string[];
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  starships: string[];
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  created_at: Date;
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  edited_at: Date;
 }
