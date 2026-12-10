@@ -12,6 +12,7 @@ import { CreatePersonDto } from './dto/create-person.dto.js';
 import { UpdatePersonDto } from './dto/update-person.dto.js';
 import { PersonEntity } from './entities/person.entity.js';
 import { PaginatedPeopleResult } from './people.repository.js';
+import { PositiveIntPipe } from '../../common/pipes/positive-int.pipe.js';
 
 @Controller('people')
 export class PeopleController {
@@ -31,20 +32,22 @@ export class PeopleController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<PersonEntity> {
-    return await this.peopleService.findOne(+id);
+  async findOne(
+    @Param('id', PositiveIntPipe) id: number,
+  ): Promise<PersonEntity> {
+    return await this.peopleService.findOne(id);
   }
 
   @Patch(':id')
   async update(
-    @Param('id') id: string,
+    @Param('id', PositiveIntPipe) id: number,
     @Body() updatePersonDto: UpdatePersonDto,
   ): Promise<PersonEntity> {
-    return await this.peopleService.update(+id, updatePersonDto);
+    return await this.peopleService.update(id, updatePersonDto);
   }
 
   @Delete(':id')
-  async remove(@Param('id') id: string): Promise<boolean> {
-    return await this.peopleService.remove(+id);
+  async remove(@Param('id', PositiveIntPipe) id: number): Promise<boolean> {
+    return await this.peopleService.remove(id);
   }
 }

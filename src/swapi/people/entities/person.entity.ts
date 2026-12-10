@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { FilmEntity } from '../../films/entities/film.entity.js';
 
 @Entity('people')
 export class PersonEntity {
@@ -35,20 +37,20 @@ export class PersonEntity {
   @Column()
   gender: string;
 
-  @Column()
-  homeworld: string;
+  @Column({ type: 'int' })
+  homeworld: number;
+
+  @ManyToMany(() => FilmEntity, (film) => film.characters)
+  films: FilmEntity[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  films: string[];
+  species: number[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  species: string[];
+  vehicles: number[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  vehicles: string[];
-
-  @Column({ type: 'jsonb', default: () => "'[]'" })
-  starships: string[];
+  starships: number[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
