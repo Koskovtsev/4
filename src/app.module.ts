@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppService } from './app.service.js';
-import { PeopleModule } from './people/people.module.js';
+import { PeopleModule } from './swapi/people/people.module.js';
+import { FilmsModule } from './swapi/films/films.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
@@ -41,6 +42,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       },
     }),
     PeopleModule,
+    FilmsModule,
   ],
 })
 export class AppModule {}
