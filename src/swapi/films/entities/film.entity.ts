@@ -2,12 +2,12 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
   ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { PersonEntity } from '../../people/entities/person.entity.js';
+import { PlanetEntity } from '../../planets/entities/planet.entity.js';
 
 @Entity('films')
 export class FilmEntity {
@@ -33,11 +33,10 @@ export class FilmEntity {
   release_date: string;
 
   @ManyToMany(() => PersonEntity, (person) => person.films)
-  @JoinTable({ name: 'film_people' })
   characters: PersonEntity[];
 
-  @Column({ type: 'jsonb', default: () => "'[]'" })
-  planets: number[];
+  @ManyToMany(() => PlanetEntity, (planet) => planet.films)
+  planets: PlanetEntity[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
   starships: number[];
@@ -53,4 +52,7 @@ export class FilmEntity {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   edited_at: Date;
+
+  @Column({ type: 'varchar', nullable: true })
+  imageKey: string | null;
 }

@@ -9,6 +9,7 @@ import { UpdateFilmDto } from './dto/update-film.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PersonEntity } from '../people/entities/person.entity.js';
+import { PlanetEntity } from '../planets/entities/planet.entity.js';
 
 @Injectable()
 export class TypeOrmFilmRepository extends BaseRepository<
@@ -24,11 +25,12 @@ export class TypeOrmFilmRepository extends BaseRepository<
   }
 
   async create(dto: CreateFilmDto): Promise<number> {
-    const { characters: peopleIds, ...filmData } = dto;
+    const { characters: peopleIds, planets: planetIds, ...filmData } = dto;
 
     const film = this.repo.create({
       ...filmData,
       characters: peopleIds?.map((id) => ({ id }) as PersonEntity) ?? [],
+      planets: planetIds?.map((id) => ({ id }) as PlanetEntity) ?? [],
     });
     const saved = await this.repo.save(film);
     return saved.id;
@@ -71,8 +73,12 @@ export class TypeOrmFilmRepository extends BaseRepository<
     }
     return await this.repo.save(Object.assign(film, filmData));
   }
+
   async remove(id: number): Promise<boolean> {
     const res = await this.repo.delete(id);
     return (res.affected ?? 0) > 0;
+  }
+  async setImageKey(id: number, key: string | null): Promise<void> {
+    await this.repo.update(id, { imageKey: key });
   }
 }
