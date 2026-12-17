@@ -5,6 +5,8 @@ import { AppService } from './app.service.js';
 import { PeopleModule } from './swapi/people/people.module.js';
 import { FilmsModule } from './swapi/films/films.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PlanetsModule } from './swapi/planets/planets.module.js';
+import { StorageModule } from './storage/storage.module.js';
 
 @Module({
   controllers: [AppController],
@@ -43,6 +45,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     PeopleModule,
     FilmsModule,
+    PlanetsModule,
+    StorageModule,
   ],
 })
 export class AppModule {}
