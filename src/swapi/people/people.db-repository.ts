@@ -9,6 +9,7 @@ import {
   BaseRepository,
   PaginatedResult,
 } from '../../common/repositories/base.repository.js';
+import { PlanetEntity } from '../planets/entities/planet.entity.js';
 
 @Injectable()
 export class TypeORMPeopleRepository extends BaseRepository<
@@ -24,11 +25,12 @@ export class TypeORMPeopleRepository extends BaseRepository<
   }
 
   async create(dto: CreatePersonDto): Promise<number> {
-    const { films: filmIds, ...personData } = dto;
+    const { films: filmIds, homeworld, ...personData } = dto;
 
     const person = this.repo.create({
       ...personData,
       films: filmIds?.map((id) => ({ id }) as FilmEntity) ?? [],
+      homeworld: { id: homeworld } as PlanetEntity,
     });
     const saved = await this.repo.save(person);
     return saved.id;
@@ -61,11 +63,14 @@ export class TypeORMPeopleRepository extends BaseRepository<
   }
 
   async update(id: number, dto: UpdatePersonDto): Promise<PersonEntity | null> {
-    const { films: filmIds, ...personData } = dto;
+    const { films: filmIds, homeworld, ...personData } = dto;
     const person = await this.findById(id);
     if (!person) return null;
     if (filmIds !== undefined) {
       person.films = filmIds.map((filmId) => ({ id: filmId }) as FilmEntity);
+    }
+    if (homeworld !== undefined) {
+      person.homeworld = { id: homeworld } as PlanetEntity;
     }
 
     return await this.repo.save(Object.assign(person, personData));
@@ -73,5 +78,9 @@ export class TypeORMPeopleRepository extends BaseRepository<
   async remove(id: number): Promise<boolean> {
     const res = await this.repo.delete(id);
     return (res.affected ?? 0) > 0;
+  }
+
+  async setImageKey(id: number, key: string | null): Promise<void> {
+    await this.repo.update(id, { imageKey: key });
   }
 }

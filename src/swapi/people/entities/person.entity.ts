@@ -2,11 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
   ManyToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { FilmEntity } from '../../films/entities/film.entity.js';
+import { PlanetEntity } from '../../planets/entities/planet.entity.js';
 
 @Entity('people')
 export class PersonEntity {
@@ -37,10 +40,11 @@ export class PersonEntity {
   @Column()
   gender: string;
 
-  @Column({ type: 'int' })
-  homeworld: number;
+  @ManyToOne(() => PlanetEntity, (planet) => planet.residents)
+  homeworld: PlanetEntity;
 
   @ManyToMany(() => FilmEntity, (film) => film.characters)
+  @JoinTable({ name: 'films_people' })
   films: FilmEntity[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
@@ -57,4 +61,7 @@ export class PersonEntity {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   edited_at: Date;
+
+  @Column({ type: 'varchar', nullable: true })
+  imageKey: string | null;
 }
