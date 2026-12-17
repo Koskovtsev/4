@@ -22,4 +22,6 @@ export abstract class BaseRepository<
   abstract update(id: number, dto: TUpdateDto): Promise<TEntity | null>;
 
   abstract remove(id: number): Promise<boolean>;
+
+  abstract setImageKey(id: number, key: string | null): Promise<void>;
 }
